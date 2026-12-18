@@ -1116,7 +1116,9 @@ function espHTML(){
   const P=pathsAll(); if(!P.length) return '';
   const E=Object.assign(espBlank(),S.esp||{});
   const withL=P.filter(p=>p.hasL), useL=withL.length>0;
-  const w=useL?withL.reduce((a,p)=>p.fr+p.dev>a.fr+a.dev?p:a,withL[0]):P.reduce((a,p)=>p.maxPam>a.maxPam?p:a,P[0]);
+  // 최원 경로 = 경로마다 직관 마찰 + 부속 50% + 기구 + V.D(개수 × 개당 손실) 합이 가장 큰 경로 (2026-12-19 D-01 — 전에는 V.D 를 고른 뒤에 더해 V.D 많은 경로를 놓침)
+  const vdPa0=E.vdPa??10, pathPa=p=>p.fr*1.5+p.dev+p.vd*vdPa0;
+  const w=useL?withL.reduce((a,p)=>pathPa(p)>pathPa(a)?p:a,withL[0]):P.reduce((a,p)=>p.maxPam>a.maxPam?p:a,P[0]);
   // 팬(본체) ↔ 외벽 루버·벤트캡 사이 덕트의 길이·마찰도 DUCT 에 더한다 (2026-11-25) — LOUVER 와 같은 경로라 빠지면 ESP 가 작아진다
   //   전열교환기 = 급기 탭 OA · 배기 탭 EA (oaeaDuct) · 인라인덕트팬 = 팬 연결 덕트(메인)와 같은 크기
   //   천정형팬은 마지막 줄이 벤트캡까지라 팬별 경로에 이미 들어 있고, 벽부형팬은 덕트가 없다
